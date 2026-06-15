@@ -4,9 +4,9 @@ on:
   # Cron chạy theo giờ UTC.
   # 08:30 (VN, UTC+7) = 01:30 UTC  -> "30 1 * * *"
   # 18:30 (VN, UTC+7) = 11:30 UTC  -> "30 11 * * *"
-  schedule:
-    - cron: "30 1 * * *"
-    - cron: "30 11 * * *"
+  schedule: #fix time
+    - cron: "30 2 * * *"
+    - cron: "30 12 * * *"
 
   # Cho phép trigger thủ công để demo trước lớp / debug
   workflow_dispatch:
