@@ -1,0 +1,24 @@
+# Environment variables (chứa secrets, KHÔNG commit)
+.env
+*.env
+credentials.json
+service_account.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Logs
+logs/*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store

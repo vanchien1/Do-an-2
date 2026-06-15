@@ -1,0 +1,83 @@
+# =========================================================
+# CSS SELECTORS CHO VNECONOMY
+# File này tách riêng selector khỏi code Python.
+# Khi VnEconomy đổi cấu trúc HTML, CHỈ CẦN SỬA FILE NÀY,
+# không cần sửa logic code trong parser.py
+#
+# Mỗi selector có thể là 1 chuỗi hoặc 1 list các chuỗi
+# (parser sẽ thử lần lượt từng selector trong list -
+#  fallback selector - đến khi tìm được phần tử phù hợp).
+# =========================================================
+
+vneconomy:
+  base_url: "https://vneconomy.vn"
+  listing_url: "https://vneconomy.vn/"
+
+  # ---------------------------------------------------
+  # SELECTOR CHO TRANG LISTING (trang chủ)
+  # ---------------------------------------------------
+  listing:
+    # Mỗi bài viết trên trang chủ thường nằm trong 1 thẻ
+    # chứa link <a href="...htm"> bọc quanh <h3>/<h2> tiêu đề.
+    # Ta quét toàn bộ <h2>/<h3> có chứa <a> link bài viết.
+    article_link:
+      - "h3 a[href$='.htm']"
+      - "h2 a[href$='.htm']"
+      - "article a[href$='.htm']"
+
+    # Loại trừ các link không phải bài viết tin tức
+    # (chuyên mục, tag, chủ đề sự kiện ... thường có dạng
+    #  ...-e<digits>.htm hoặc không có slug bài viết)
+    exclude_url_patterns:
+      - "/tag/"
+      - "/video.htm"
+      - "/podcast.htm"
+      - "/emagazine.htm"
+      - "/infographics.htm"
+      - "/multimedia.htm"
+      - "-e\\d+\\.htm$"   # các trang "dòng sự kiện" dạng tencm-e598.htm
+
+  # ---------------------------------------------------
+  # SELECTOR CHO TRANG CHI TIẾT BÀI VIẾT
+  # ---------------------------------------------------
+  detail:
+    title:
+      - "h1"
+
+    # Sapo / tóm tắt: đoạn in đậm đầu tiên trong nội dung bài
+    summary:
+      - "div.detail__content strong"
+      - "article strong"
+      - "div.detail-content strong"
+      - "p strong"
+
+    # Nội dung chính: toàn bộ các đoạn <p> trong khối nội dung bài viết
+    content:
+      - "div.detail__content p"
+      - "div.detail-content p"
+      - "article p"
+
+    # Tác giả: thường là đoạn text ngắn ngay dưới h1, trước thời gian
+    author:
+      - "div.detail__meta a"
+      - "div.detail-meta a"
+      - "span.author"
+
+    # Thời gian đăng bài: dạng "DD/MM/YYYY, HH:MM"
+    published_time:
+      - "div.detail__meta time"
+      - "div.detail-meta time"
+      - "span.time"
+
+    # Category / chuyên mục: lấy từ breadcrumb (link thứ 2, sau "Trang chủ")
+    category_breadcrumb:
+      - "nav.breadcrumb a"
+      - "div.breadcrumb a"
+
+    # Fallback: lấy category & published_time từ meta tag trong <head>
+    # (luôn có sẵn, ổn định hơn so với HTML hiển thị)
+    meta_fallback:
+      published_time_meta: "meta[property='article:published_time']"
+      section_meta: "meta[property='article:section']"
+      author_meta: "meta[name='author']"
+      description_meta: "meta[name='description']"
