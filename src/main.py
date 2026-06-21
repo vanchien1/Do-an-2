@@ -98,7 +98,11 @@ def run() -> int:
         return 1
 
     article_urls = parse_listing(listing_html)
-    logger.info("Tìm thấy %d URL bài viết trên trang listing", len(article_urls))
+    logger.info("===== URL LIST =====")
+
+    for i, url in enumerate(article_urls, start=1):
+        logger.info("%02d | %s", i, url)
+        logger.info("Tìm thấy %d URL bài viết trên trang listing", len(article_urls))
 
     if not article_urls:
         sheets.append_crawl_log(

@@ -73,7 +73,7 @@ MAX_RETRIES = int(os.getenv("MAX_RETRIES", "3"))
 
 # Số bài "đã thấy" liên tiếp để dừng sớm khi quét listing
 # (vì danh sách bài luôn sắp theo thứ tự mới -> cũ)
-EARLY_STOP_STREAK = int(os.getenv("EARLY_STOP_STREAK", "5"))
+EARLY_STOP_STREAK = int(os.getenv("EARLY_STOP_STREAK", "50"))
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
