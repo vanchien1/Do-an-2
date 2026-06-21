@@ -4,9 +4,8 @@
 # Khi VnEconomy đổi cấu trúc HTML, CHỈ CẦN SỬA FILE NÀY,
 # không cần sửa logic code trong parser.py
 #
-# Mỗi selector có thể là 1 chuỗi hoặc 1 list các chuỗi
-# (parser sẽ thử lần lượt từng selector trong list -
-#  fallback selector - đến khi tìm được phần tử phù hợp).
+# Mỗi selector là 1 chuỗi hoặc 1 list chuỗi (parser thử
+# lần lượt từng selector - fallback - cho đến khi khớp).
 # =========================================================
 
 vneconomy:
@@ -17,25 +16,50 @@ vneconomy:
   # SELECTOR CHO TRANG LISTING (trang chủ)
   # ---------------------------------------------------
   listing:
-    # Mỗi bài viết trên trang chủ thường nằm trong 1 thẻ
-    # chứa link <a href="...htm"> bọc quanh <h3>/<h2> tiêu đề.
-    # Ta quét toàn bộ <h2>/<h3> có chứa <a> link bài viết.
+    # HTML THỰC TẾ CỦA VNECONOMY (đã kiểm tra 21/06/2026):
+    #
+    # BÀI VIẾT (muốn lấy):
+    #   <div class="new-item__content">
+    #     <h3 class="title-size-18 text-bold">
+    #       <a href="/ten-bai-viet-day-du.htm">Tiêu đề bài</a>
+    #     </h3>
+    #   </div>
+    #
+    # TIÊU ĐỀ CHUYÊN MỤC (PHẢI LOẠI BỎ - nguyên nhân gây ~15 trùng):
+    #   <div class="mb-3">
+    #     <h2 class="title-section">
+    #       <a href="dau-tu.htm">Đầu tư</a>   <- slug ngắn, ko có slug bài
+    #     </h2>
+    #   </div>
+    #
+    # Giải pháp:
+    # 1. Selector chính trỏ CHÍNH XÁC vào div.new-item__content
+    #    (không dùng h2/h3 chung chung nữa)
+    # 2. Exclude pattern lọc thêm slug chuyên mục ngắn
     article_link:
-      - "h3 a[href$='.htm']"
-      - "h2 a[href$='.htm']"
-      - "article a[href$='.htm']"
+      # Selector chính - ĐÚNG với HTML thực tế VnEconomy
+      - "div.new-item__content h3 a[href$='.htm']"
+      # Fallback 1: wrapper rộng hơn (đề phòng redesign nhỏ)
+      - "div.new-item a[href$='.htm']"
+      # Fallback 2: chỉ h3 có class title-size-18 (KHÔNG h2 - h2 là chuyên mục)
+      - "h3.title-size-18 a[href$='.htm']"
+      - "h3.text-bold a[href$='.htm']"
+      # KHÔNG dùng "h3 a" hay "h2 a" chung chung vì sẽ bắt nhầm tiêu đề chuyên mục
 
-    # Loại trừ các link không phải bài viết tin tức
-    # (chuyên mục, tag, chủ đề sự kiện ... thường có dạng
-    #  ...-e<digits>.htm hoặc không có slug bài viết)
+    # Patterns loại trừ (regex khớp với full URL sau khi đã convert sang absolute)
     exclude_url_patterns:
       - "/tag/"
-      - "/video.htm"
-      - "/podcast.htm"
-      - "/emagazine.htm"
-      - "/infographics.htm"
-      - "/multimedia.htm"
-      - "-e\\d+\\.htm$"   # các trang "dòng sự kiện" dạng tencm-e598.htm
+      - "/video\\.htm"
+      - "/podcast\\.htm"
+      - "/emagazine\\.htm"
+      - "/infographics\\.htm"
+      - "/multimedia\\.htm"
+      # Dòng sự kiện: gia-vang-trong-nuoc-va-the-gioi-e598.htm
+      - "-e\\d+\\.htm$"
+      # Slug chuyên mục ngắn: dau-tu.htm, tai-chinh.htm, dia-oc.htm
+      # Bài viết thật luôn có slug dài, nhiều từ nối dấu gạch nối (>25 ký tự)
+      # Chuyên mục chỉ có 1-3 từ (~5-25 ký tự không kể .htm)
+      - "^https://vneconomy\\.vn/[a-z-]{2,25}\\.htm$"
 
   # ---------------------------------------------------
   # SELECTOR CHO TRANG CHI TIẾT BÀI VIẾT
@@ -57,7 +81,7 @@ vneconomy:
       - "div.detail-content p"
       - "article p"
 
-    # Tác giả: thường là đoạn text ngắn ngay dưới h1, trước thời gian
+    # Tác giả: thường là link/span ngay dưới h1, trước thời gian
     author:
       - "div.detail__meta a"
       - "div.detail-meta a"
@@ -69,13 +93,12 @@ vneconomy:
       - "div.detail-meta time"
       - "span.time"
 
-    # Category / chuyên mục: lấy từ breadcrumb (link thứ 2, sau "Trang chủ")
+    # Category: lấy từ breadcrumb (link thứ 2, sau "Trang chủ")
     category_breadcrumb:
       - "nav.breadcrumb a"
       - "div.breadcrumb a"
 
-    # Fallback: lấy category & published_time từ meta tag trong <head>
-    # (luôn có sẵn, ổn định hơn so với HTML hiển thị)
+    # Fallback từ meta tag (ổn định nhất, ít đổi khi redesign giao diện)
     meta_fallback:
       published_time_meta: "meta[property='article:published_time']"
       section_meta: "meta[property='article:section']"
